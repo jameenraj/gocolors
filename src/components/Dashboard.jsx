@@ -176,7 +176,7 @@ const Dashboard = () => {
         {/* Main Dashboard Content */}
         <Tabs defaultValue="store-stats" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="store-stats">Store Statistics</TabsTrigger>
+            <TabsTrigger value="store-stats">Employee Statistics</TabsTrigger>
             <TabsTrigger value="operations">Operations Metrics</TabsTrigger>
           </TabsList>
 

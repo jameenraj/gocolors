@@ -9,7 +9,7 @@ if (typeof window !== 'undefined' && Highcharts && typeof Map === 'function') {
 
 const INDIA_MAP_URL = 'https://code.highcharts.com/mapdata/countries/in/in-all.geo.json';
 
-const IndiaHeatMap = ({ data, metric = 'storeCount', onStateClick, onStateHover }) => {
+const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) => {
   const [mapData, setMapData] = useState(null);
 
   useEffect(() => {
@@ -19,7 +19,6 @@ const IndiaHeatMap = ({ data, metric = 'storeCount', onStateClick, onStateHover 
       .catch((err) => console.error('Error loading India map:', err));
   }, []);
 
-  // Memoize state ID mapping
   const stateToId = useMemo(() => ({
     'Andhra Pradesh': 'in-ap',
     'Arunachal Pradesh': 'in-ar',
@@ -59,24 +58,48 @@ const IndiaHeatMap = ({ data, metric = 'storeCount', onStateClick, onStateHover 
     'Puducherry': 'in-py',
   }), []);
 
-  // Memoize chart options
   const options = useMemo(() => {
     if (!mapData) return {};
 
-    const hcData = data
-      .map((item) => ({
+    let hcData;
+
+    if (timeRange === 'monthly') {
+      hcData = data.map((item) => ({
         id: stateToId[item.state],
         value: item[metric],
         ...item,
-      }))
-      .filter((item) => item.id);
+      })).filter((item) => item.id);
+    } else if (timeRange === 'quarterly') {
+      // Simulate quarterly data (average of 3 months)
+      hcData = data.slice(0, 3).map((item) => ({
+        id: stateToId[item.state],
+        value: item[metric] * 3,
+        ...item,
+      })).filter((item) => item.id);
+    } else if (timeRange === 'ytd') {
+      // Sum all months
+      hcData = data.reduce((acc, curr) => {
+        const existing = acc.find(d => d.id === stateToId[curr.state]);
+        if (existing) {
+          existing.value += curr[metric];
+        } else {
+          acc.push({
+            id: stateToId[curr.state],
+            value: curr[metric],
+            ...curr,
+          });
+        }
+        return acc;
+      }, []).filter((item) => item.id);
+    }
 
-    const values = data.map((d) => d[metric]);
+    const values = hcData.map((d) => d.value);
     const minValue = Math.min(...values);
     const maxValue = Math.max(...values);
 
     const formatValue = (value) => {
-      if (metric === 'revenue') return `₹${(value / 100000).toFixed(1)}L`;
+      if (metric === 'additions' || metric === 'departures') return value;
+      if (metric === 'incentives') return value;
       return value;
     };
 
@@ -102,8 +125,9 @@ const IndiaHeatMap = ({ data, metric = 'storeCount', onStateClick, onStateHover 
       tooltip: {
         useHTML: true,
         formatter() {
-          const label = metric === 'storeCount' ? 'Stores' :
-                        metric === 'headcount' ? 'Employees' : 'Revenue';
+          const label = metric === 'additions' ? 'New Hires' :
+                        metric === 'departures' ? 'Attrition' :
+                        metric === 'incentives' ? 'Incentive Recipients' : 'Employees';
           return `<b>${this.point.name}</b><br/>${label}: <b>${formatValue(this.point.value)}</b>`;
         },
       },
@@ -139,7 +163,7 @@ const IndiaHeatMap = ({ data, metric = 'storeCount', onStateClick, onStateHover 
         },
       ],
     };
-  }, [mapData, data, metric, stateToId, onStateClick, onStateHover]);
+  }, [mapData, data, metric, timeRange, stateToId, onStateClick, onStateHover]);
 
   if (!mapData) return <div>Loading map...</div>;
 
@@ -147,9 +171,9 @@ const IndiaHeatMap = ({ data, metric = 'storeCount', onStateClick, onStateHover 
     <div className="w-full">
       <HighchartsReact highcharts={Highcharts} constructorType={'mapChart'} options={options} immutable={true} />
       <div className="mt-2 text-center text-sm text-gray-500">
-        {metric === 'storeCount' && 'Color Intensity: Number of Stores'}
-        {metric === 'headcount' && 'Color Intensity: Employee Count'}
-        {metric === 'revenue' && 'Color Intensity: Revenue (in Lakhs)'}
+        {metric === 'additions' && 'Color Intensity: New Hires'}
+        {metric === 'departures' && 'Color Intensity: Attrition'}
+        {metric === 'incentives' && 'Color Intensity: Incentive Recipients'}
       </div>
     </div>
   );

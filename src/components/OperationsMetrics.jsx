@@ -17,7 +17,8 @@ import {
   AreaChart,
   PieChart,
   Pie,
-  Cell
+  Cell,
+  Legend // Imported Legend component
 } from 'recharts';
 import {
   TrendingUp,
@@ -33,11 +34,102 @@ import {
   ArrowUp,
   ArrowDown,
   IndianRupee,
-  Download
+  Download,
+  Plus,
+  Minus,
+  ReceiptText,
+  ReceiptTextIcon,
+  MinusSquare,
+  ReceiptIndianRupee,
+  Hospital
 } from 'lucide-react';
-import { calculateMoMChange } from '../data/mock';
 
-const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
+const OperationsMetrics = () => {
+  // Mock data for the last 6 months
+  const data = [
+    {
+      month: 'January 2024',
+      shortMonth: 'Jan',
+      netEmployeeAddition: 120,
+      netEmployeeReduction: 85,
+      grossEarnings: 185600000,
+      netPayable: 152300000,
+      pfPayable: 15600000,
+      ptPayable: 3200000,
+      esicPayable: 9800000,
+      itPayable: 5600000
+    },
+    {
+      month: 'February 2024',
+      shortMonth: 'Feb',
+      netEmployeeAddition: 95,
+      netEmployeeReduction: 78,
+      grossEarnings: 192400000,
+      netPayable: 157800000,
+      pfPayable: 16200000,
+      ptPayable: 3300000,
+      esicPayable: 10200000,
+      itPayable: 6100000
+    },
+    {
+      month: 'March 2024',
+      shortMonth: 'Mar',
+      netEmployeeAddition: 110,
+      netEmployeeReduction: 92,
+      grossEarnings: 201500000,
+      netPayable: 165200000,
+      pfPayable: 17000000,
+      ptPayable: 3450000,
+      esicPayable: 10800000,
+      itPayable: 6800000
+    },
+    {
+      month: 'April 2024',
+      shortMonth: 'Apr',
+      netEmployeeAddition: 105,
+      netEmployeeReduction: 88,
+      grossEarnings: 208700000,
+      netPayable: 171100000,
+      pfPayable: 17600000,
+      ptPayable: 3600000,
+      esicPayable: 11200000,
+      itPayable: 7200000
+    },
+    {
+      month: 'May 2024',
+      shortMonth: 'May',
+      netEmployeeAddition: 115,
+      netEmployeeReduction: 95,
+      grossEarnings: 215200000,
+      netPayable: 176500000,
+      pfPayable: 18100000,
+      ptPayable: 3720000,
+      esicPayable: 11800000,
+      itPayable: 7800000
+    },
+    {
+      month: 'June 2024',
+      shortMonth: 'Jun',
+      netEmployeeAddition: 125,
+      netEmployeeReduction: 82,
+      grossEarnings: 223600000,
+      netPayable: 183400000,
+      pfPayable: 18800000,
+      ptPayable: 3850000,
+      esicPayable: 12400000,
+      itPayable: 8200000
+    }
+  ];
+
+  // Calculate MoM change function
+  const calculateMoMChange = (current, previous) => {
+    if (previous === 0) return 0;
+    return ((current - previous) / previous * 100).toFixed(1);
+  };
+
+  const currentMonth = data[data.length - 1]; // June 2024
+  const previousMonth = data[data.length - 2]; // May 2024
+
   const formatCurrency = (value) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
@@ -138,40 +230,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
     XLSX.writeFile(workbook, `${filename}.xlsx`);
   };
 
-  const MetricCard = ({ title, value, change, icon: Icon, format = 'number', description }) => {
-    const isPositive = parseFloat(change) >= 0;
-    const formattedValue = format === 'currency' ? formatCurrency(value) : formatNumber(value);
-    return (
-      <Card className="bg-gradient-to-br from-gray-50 to-white border-0 shadow-md transition-all duration-300 hover:shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-gray-600">
-            {title}
-          </CardTitle>
-          <div className="p-2 rounded-full bg-blue-100">
-            <Icon className="h-4 w-4 text-blue-600" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold text-gray-800">{formattedValue}</div>
-          <p className="text-xs text-gray-500 mb-2">{description}</p>
-          <div className="flex items-center space-x-2 text-xs">
-            {isPositive ? (
-              <ArrowUp className="h-4 w-4 text-green-600" />
-            ) : (
-              <ArrowDown className="h-4 w-4 text-red-600" />
-            )}
-            <Badge
-              variant={isPositive ? "default" : "destructive"}
-              className={`${isPositive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} border-0`}
-            >
-              {change}% from last month
-            </Badge>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
   return (
     <div className="space-y-6">
       {/* Header Cards */}
@@ -193,6 +251,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
+
         <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -210,7 +269,26 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 </div>
               </div>
               <div className="bg-green-200 p-3 rounded-full">
-                <DollarSign className="h-6 w-6 text-green-700" />
+                <Plus className="h-6 w-6 text-green-700" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-to-r from-red-50 to-red-100 border-red-200">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-sm font-medium text-red-700 mb-1">Total Deductions</p>
+                <h3 className="text-3xl font-bold text-red-900">{formatCurrency(
+                  currentMonth.pfPayable + currentMonth.ptPayable + currentMonth.esicPayable + currentMonth.itPayable
+                )}</h3>
+                <div className="flex items-center mt-2 text-red-600">
+                  <Minus className="h-4 w-4 mr-1" />
+                  <span className="text-sm">PF, PT, ESIC & IT</span>
+                </div>
+              </div>
+              <div className="bg-red-200 p-3 rounded-full">
+                <Minus className="h-6 w-6 text-red-700" />
               </div>
             </div>
           </CardContent>
@@ -232,30 +310,13 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 </div>
               </div>
               <div className="bg-purple-200 p-3 rounded-full">
-                <IndianRupee className="h-6 w-6 text-purple-700" />
+                <ReceiptIndianRupee className="h-6 w-6 text-purple-700" />
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-r from-amber-50 to-amber-100 border-amber-200">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-amber-700 mb-1">Total Deductions</p>
-                <h3 className="text-3xl font-bold text-amber-900">{formatCurrency(
-                  currentMonth.pfPayable + currentMonth.ptPayable + currentMonth.esicPayable + currentMonth.itPayable
-                )}</h3>
-                <div className="flex items-center mt-2 text-amber-600">
-                  <Shield className="h-4 w-4 mr-1" />
-                  <span className="text-sm">PF, PT, ESIC & IT</span>
-                </div>
-              </div>
-              <div className="bg-amber-200 p-3 rounded-full">
-                <Shield className="h-6 w-6 text-amber-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
+
       </div>
 
       {/* Employee Movement Metrics */}
@@ -285,6 +346,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
+
         {/* Net Employee Reduction */}
         <Card className="bg-gradient-to-br from-rose-50 to-red-50 border border-rose-200 hover:shadow-md hover:shadow-rose-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
@@ -307,7 +369,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 </div>
                 <p className="text-xs text-rose-500 mt-2 flex items-center">
                   <UserMinus className="h-3.5 w-3.5 mr-1" />
-                  Departures this month
+                  Exits this month
                 </p>
               </div>
               <div className="bg-rose-100 p-3 rounded-full">
@@ -324,7 +386,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center space-x-2">
               <div className="p-1.5 bg-blue-100 rounded-lg">
-                <UserPlus className="h-5 w-5 text-blue-600" />
+                <Users className="h-5 w-5 text-blue-600" />
               </div>
               <div>
                 <CardTitle className="text-gray-800 font-semibold">Employee Movement Trend</CardTitle>
@@ -348,7 +410,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
           <ResponsiveContainer width="100%" height={350}>
             <ComposedChart
               data={employeeMovementData}
-              margin={{ top: 10, right: 20, left: 0, bottom: 10 }}
+              margin={{ top: 10, right: 20, left: 0, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="6 6" stroke="#f3f4f6" vertical={false} />
               <XAxis
@@ -368,8 +430,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 formatter={(value, name) => {
                   const labelMap = {
                     additions: 'New Hires',
-                    reductions: 'Departures',
-                    netChange: 'Net Change'
+                    reductions: 'Exit',
                   };
                   const displayLabel = labelMap[name] || name;
                   return [formatNumber(value), displayLabel];
@@ -397,9 +458,9 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
               <Bar
                 dataKey="reductions"
                 name="Reductions"
-                fill={pastelColors[9]}
+                fill={pastelColors[3]}
                 radius={[8, 8, 0, 0]}
-                stroke={pastelColors[9]}
+                stroke={pastelColors[3]}
                 strokeWidth={1}
               />
               <Line
@@ -409,31 +470,29 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 stroke={pastelColors[0]}
                 strokeWidth={3}
                 dot={{
-                  fill: pastelColors[0],
+                  fill: pastelColors[3],
                   stroke: '#fff',
                   strokeWidth: 2,
                   r: 4,
                 }}
                 activeDot={{
                   r: 6,
-                  fill: pastelColors[0],
+                  fill: pastelColors[3],
                   stroke: '#fff',
                   strokeWidth: 2,
                 }}
               />
+              <Legend
+                wrapperStyle={{ paddingTop: '10px' }}
+                iconType="circle"
+                formatter={(value) => <span style={{ color: '#6b7280', fontSize: '12px' }}>{value}</span>}
+              />
               <defs>
                 <linearGradient id="netGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={pastelColors[0]} stopOpacity={0.3} />
-                  <stop offset="100%" stopColor={pastelColors[0]} stopOpacity={0.05} />
+                  <stop offset="100%" stopColor={pastelColors[2]} stopOpacity={0.05} />
                 </linearGradient>
               </defs>
-              <Area
-                type="monotone"
-                dataKey="netChange"
-                fill="url(#netGradient)"
-                stroke="none"
-                fillOpacity={0.4}
-              />
             </ComposedChart>
           </ResponsiveContainer>
         </CardContent>
@@ -441,130 +500,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
 
       {/* Payroll Components Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 hover:shadow-md hover:shadow-green-100 transition-all duration-300 rounded-xl overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-green-700">Gross Earnings Payable</p>
-                <h3 className="text-2xl font-bold text-green-900 mt-1">
-                  {formatCurrency(metrics.grossEarnings.value)}
-                </h3>
-                <div className={`flex items-center mt-3 ${metrics.grossEarnings.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {metrics.grossEarnings.change >= 0 ? (
-                    <ArrowUp className="h-4 w-4 mr-1.5" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4 mr-1.5" />
-                  )}
-                  <span className="text-sm font-semibold">
-                    {Math.abs(metrics.grossEarnings.change).toFixed(1)}%
-                  </span>
-                  <span className="text-xs text-green-600 ml-1">vs last month</span>
-                </div>
-                <p className="text-xs text-green-500 mt-2 flex items-center">
-                  <DollarSign className="h-3.5 w-3.5 mr-1" />
-                  Total gross salary
-                </p>
-              </div>
-              <div className="bg-green-200/70 p-3 rounded-full">
-                <DollarSign className="h-6 w-6 text-green-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border border-blue-200 hover:shadow-md hover:shadow-blue-100 transition-all duration-300 rounded-xl overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-blue-700">Net Payable</p>
-                <h3 className="text-2xl font-bold text-blue-900 mt-1">
-                  {formatCurrency(metrics.netPayable.value)}
-                </h3>
-                <div className={`flex items-center mt-3 ${metrics.netPayable.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {metrics.netPayable.change >= 0 ? (
-                    <ArrowUp className="h-4 w-4 mr-1.5" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4 mr-1.5" />
-                  )}
-                  <span className="text-sm font-semibold">
-                    {Math.abs(metrics.netPayable.change).toFixed(1)}%
-                  </span>
-                  <span className="text-xs text-blue-600 ml-1">vs last month</span>
-                </div>
-                <p className="text-xs text-blue-500 mt-2 flex items-center">
-                  <IndianRupee className="h-3.5 w-3.5 mr-1" />
-                  After all deductions
-                </p>
-              </div>
-              <div className="bg-blue-200/70 p-3 rounded-full">
-                <IndianRupee className="h-6 w-6 text-blue-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 hover:shadow-md hover:shadow-violet-100 transition-all duration-300 rounded-xl overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-violet-700">Provident Fund</p>
-                <h3 className="text-2xl font-bold text-violet-900 mt-1">
-                  {formatCurrency(metrics.pfPayable.value)}
-                </h3>
-                <div className={`flex items-center mt-3 ${metrics.pfPayable.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {metrics.pfPayable.change >= 0 ? (
-                    <ArrowUp className="h-4 w-4 mr-1.5" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4 mr-1.5" />
-                  )}
-                  <span className="text-sm font-semibold">
-                    {Math.abs(metrics.pfPayable.change).toFixed(1)}%
-                  </span>
-                  <span className="text-xs text-violet-600 ml-1">vs last month</span>
-                </div>
-                <p className="text-xs text-violet-500 mt-2 flex items-center">
-                  <PiggyBank className="h-3.5 w-3.5 mr-1" />
-                  PF contributions
-                </p>
-              </div>
-              <div className="bg-violet-200/70 p-3 rounded-full">
-                <PiggyBank className="h-6 w-6 text-violet-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 hover:shadow-md hover:shadow-amber-100 transition-all duration-300 rounded-xl overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-amber-700">Professional Tax</p>
-                <h3 className="text-2xl font-bold text-amber-900 mt-1">
-                  {formatCurrency(metrics.ptPayable.value)}
-                </h3>
-                <div className={`flex items-center mt-3 ${metrics.ptPayable.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {metrics.ptPayable.change >= 0 ? (
-                    <ArrowUp className="h-4 w-4 mr-1.5" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4 mr-1.5" />
-                  )}
-                  <span className="text-sm font-semibold">
-                    {Math.abs(metrics.ptPayable.change).toFixed(1)}%
-                  </span>
-                  <span className="text-xs text-amber-600 ml-1">vs last month</span>
-                </div>
-                <p className="text-xs text-amber-500 mt-2 flex items-center">
-                  <Receipt className="h-3.5 w-3.5 mr-1" />
-                  PT deductions
-                </p>
-              </div>
-              <div className="bg-amber-200/70 p-3 rounded-full">
-                <Receipt className="h-6 w-6 text-amber-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Additional Payroll Components */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-200 hover:shadow-md hover:shadow-teal-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -585,16 +520,16 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   <span className="text-xs text-teal-600 ml-1">vs last month</span>
                 </div>
                 <p className="text-xs text-teal-500 mt-2 flex items-center">
-                  <Shield className="h-3.5 w-3.5 mr-1" />
                   Employee State Insurance
                 </p>
               </div>
               <div className="bg-teal-200/70 p-3 rounded-full">
-                <Shield className="h-6 w-6 text-teal-700" />
+                <Hospital className="h-6 w-6 text-teal-700" />
               </div>
             </div>
           </CardContent>
         </Card>
+
         <Card className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 hover:shadow-md hover:shadow-rose-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -615,7 +550,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   <span className="text-xs text-rose-600 ml-1">vs last month</span>
                 </div>
                 <p className="text-xs text-rose-500 mt-2 flex items-center">
-                  <FileText className="h-3.5 w-3.5 mr-1" />
                   TDS deductions
                 </p>
               </div>
@@ -625,6 +559,70 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
+
+        <Card className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 hover:shadow-md hover:shadow-violet-100 transition-all duration-300 rounded-xl overflow-hidden">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-sm font-medium text-violet-700">Provident Fund</p>
+                <h3 className="text-2xl font-bold text-violet-900 mt-1">
+                  {formatCurrency(metrics.pfPayable.value)}
+                </h3>
+                <div className={`flex items-center mt-3 ${metrics.pfPayable.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {metrics.pfPayable.change >= 0 ? (
+                    <ArrowUp className="h-4 w-4 mr-1.5" />
+                  ) : (
+                    <ArrowDown className="h-4 w-4 mr-1.5" />
+                  )}
+                  <span className="text-sm font-semibold">
+                    {Math.abs(metrics.pfPayable.change).toFixed(1)}%
+                  </span>
+                  <span className="text-xs text-violet-600 ml-1">vs last month</span>
+                </div>
+                <p className="text-xs text-violet-500 mt-2 flex items-center">
+                  PF contributions
+                </p>
+              </div>
+              <div className="bg-violet-200/70 p-3 rounded-full">
+                <PiggyBank className="h-6 w-6 text-violet-700" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 hover:shadow-md hover:shadow-amber-100 transition-all duration-300 rounded-xl overflow-hidden">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-sm font-medium text-amber-700">Professional Tax</p>
+                <h3 className="text-2xl font-bold text-amber-900 mt-1">
+                  {formatCurrency(metrics.ptPayable.value)}
+                </h3>
+                <div className={`flex items-center mt-3 ${metrics.ptPayable.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {metrics.ptPayable.change >= 0 ? (
+                    <ArrowUp className="h-4 w-4 mr-1.5" />
+                  ) : (
+                    <ArrowDown className="h-4 w-4 mr-1.5" />
+                  )}
+                  <span className="text-sm font-semibold">
+                    {Math.abs(metrics.ptPayable.change).toFixed(1)}%
+                  </span>
+                  <span className="text-xs text-amber-600 ml-1">vs last month</span>
+                </div>
+                <p className="text-xs text-amber-500 mt-2 flex items-center">
+                  PT deductions
+                </p>
+              </div>
+              <div className="bg-amber-200/70 p-3 rounded-full">
+                <ReceiptText className="h-6 w-6 text-amber-700" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Additional Payroll Components */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       </div>
 
       {/* Payroll Trend Charts */}
@@ -635,7 +633,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="flex items-center space-x-2">
                 <div className="p-1.5 bg-blue-100 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-blue-600" />
+                  <IndianRupee className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
                   <CardTitle className="text-gray-800 font-semibold">Gross vs Net Earnings Trend</CardTitle>
@@ -656,8 +654,8 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardHeader>
           <CardContent className="pt-6 px-2 pb-2">
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={payrollData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={payrollData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="6 6" stroke="#f3f4f6" vertical={false} />
                 <XAxis
                   dataKey="month"
@@ -706,6 +704,10 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   strokeWidth={2}
                   dot={{ fill: pastelColors[1], stroke: '#fff', strokeWidth: 2, r: 4 }}
                 />
+                <Legend
+                  wrapperStyle={{ paddingTop: '2px' }}
+                  iconType="circle"
+                  formatter={(value) => <span style={{ color: '#6b7280', fontSize: '12px', textTransform: 'capitalize' }}>{value}</span>} />
                 <defs>
                   <linearGradient id="grossGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={pastelColors[0]} stopOpacity={0.6} />
@@ -727,7 +729,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="flex items-center space-x-2">
                 <div className="p-1.5 bg-amber-100 rounded-lg">
-                  <Shield className="h-5 w-5 text-amber-600" />
+                  <Minus className="h-5 w-5 text-amber-600" />
                 </div>
                 <div>
                   <CardTitle className="text-gray-800 font-semibold">Deductions Breakdown</CardTitle>
@@ -748,8 +750,8 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardHeader>
           <CardContent className="pt-6 px-2 pb-2">
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={deductionsData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={deductionsData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="6 6" stroke="#f3f4f6" vertical={false} />
                 <XAxis
                   dataKey="month"
@@ -789,6 +791,11 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 <Bar dataKey="pt" stackId="a" fill={pastelColors[1]} name="PT" radius={[8, 8, 0, 0]} />
                 <Bar dataKey="esic" stackId="a" fill={pastelColors[2]} name="ESIC" radius={[8, 8, 0, 0]} />
                 <Bar dataKey="it" stackId="a" fill={pastelColors[3]} name="IT" radius={[8, 8, 0, 0]} />
+                <Legend
+                  wrapperStyle={{ paddingTop: '10px' }}
+                  iconType="circle"
+                  formatter={(value) => <span style={{ color: '#6b7280', fontSize: '12px' }}>{value}</span>}
+                />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -801,7 +808,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center space-x-2">
               <div className="p-1.5 bg-amber-100 rounded-lg">
-                <Shield className="h-5 w-5 text-amber-600" />
+                <Minus className="h-5 w-5 text-amber-600" />
               </div>
               <div>
                 <CardTitle className="text-gray-800 font-semibold">
@@ -970,10 +977,10 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                       className="border-b border-gray-100 hover:bg-blue-50 transition-colors duration-150 last:border-b-0"
                     >
                       <td className="px-5 py-4 text-sm font-medium text-gray-800">{row.name}</td>
-                      <td className="px-5 py-4 text-right text-sm font-mono text-gray-900 tabular-nums">
+                      <td className="px-5 py-4 text-right text-sm  text-gray-900 tabular-nums">
                         {formatCurrency(row.current)}
                       </td>
-                      <td className="px-5 py-4 text-right text-sm font-mono text-gray-600 tabular-nums">
+                      <td className="px-5 py-4 text-right text-sm  text-gray-600 tabular-nums">
                         {formatCurrency(row.previous)}
                       </td>
                       <td className="px-5 py-4 text-right">
