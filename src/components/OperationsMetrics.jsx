@@ -105,7 +105,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
   // Prepare data for payroll components
   const payrollData = data.map(item => ({
     month: item.shortMonth,
-    gross: item.grossEarnings / 1000000, // Convert to millions
+    gross: item.grossEarnings / 1000000, // Convert to millions (Crores)
     net: item.netPayable / 1000000,
     pf: item.pfPayable / 100000, // Convert to lakhs
     pt: item.ptPayable / 100000,
@@ -141,7 +141,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
   const MetricCard = ({ title, value, change, icon: Icon, format = 'number', description }) => {
     const isPositive = parseFloat(change) >= 0;
     const formattedValue = format === 'currency' ? formatCurrency(value) : formatNumber(value);
-
     return (
       <Card className="bg-gradient-to-br from-gray-50 to-white border-0 shadow-md transition-all duration-300 hover:shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -194,7 +193,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
         <Card className="bg-gradient-to-r from-green-50 to-green-100 border-green-200">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -217,7 +215,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
         <Card className="bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -240,7 +237,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
         <Card className="bg-gradient-to-r from-amber-50 to-amber-100 border-amber-200">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -289,7 +285,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
         {/* Net Employee Reduction */}
         <Card className="bg-gradient-to-br from-rose-50 to-red-50 border border-rose-200 hover:shadow-md hover:shadow-rose-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
@@ -325,7 +320,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
 
       {/* Employee Movement Chart */}
       <Card className="shadow-lg border border-gray-100 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-xl">
-        <CardHeader className=" rounded-t-xl border-b border-gray-100">
+        <CardHeader className="rounded-t-xl border-b border-gray-100">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center space-x-2">
               <div className="p-1.5 bg-blue-100 rounded-lg">
@@ -338,8 +333,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 </CardDescription>
               </div>
             </div>
-
-            {/* Export Button */}
             <Button
               variant="outline"
               size="sm"
@@ -351,40 +344,35 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </Button>
           </div>
         </CardHeader>
-
         <CardContent className="pt-6 px-2 pb-2">
           <ResponsiveContainer width="100%" height={350}>
             <ComposedChart
               data={employeeMovementData}
               margin={{ top: 10, right: 20, left: 0, bottom: 10 }}
             >
-              {/* Subtle Grid */}
               <CartesianGrid strokeDasharray="6 6" stroke="#f3f4f6" vertical={false} />
-
-              {/* X Axis */}
               <XAxis
                 dataKey="month"
                 tick={{ fill: '#6b7280', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
-
-              {/* Y Axis */}
               <YAxis
                 tick={{ fill: '#6b7280', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 allowDecimals={true}
               />
-
-              {/* Tooltip */}
+              {/* Fixed Tooltip with Proper Labels */}
               <Tooltip
                 formatter={(value, name) => {
-                  let label = '';
-                  if (name === 'additions') label = 'New Hires';
-                  else if (name === 'reductions') label = 'Departures';
-                  else if (name === 'netChange') label = 'Net Change';
-                  return [value, label];
+                  const labelMap = {
+                    additions: 'New Hires',
+                    reductions: 'Departures',
+                    netChange: 'Net Change'
+                  };
+                  const displayLabel = labelMap[name] || name;
+                  return [formatNumber(value), displayLabel];
                 }}
                 contentStyle={{
                   backgroundColor: 'white',
@@ -398,33 +386,27 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 cursor={{ fill: '#f8fafc', opacity: 0.6 }}
                 labelStyle={{ fontWeight: '600', color: '#111827' }}
               />
-
-              {/* Additions - Green Bar */}
               <Bar
                 dataKey="additions"
                 name="Additions"
-                fill={pastelColors[1]} // e.g., soft green
+                fill={pastelColors[1]}
                 radius={[8, 8, 0, 0]}
                 stroke={pastelColors[1]}
                 strokeWidth={1}
               />
-
-              {/* Reductions - Red Bar */}
               <Bar
                 dataKey="reductions"
                 name="Reductions"
-                fill={pastelColors[9]} // e.g., soft red
+                fill={pastelColors[9]}
                 radius={[8, 8, 0, 0]}
                 stroke={pastelColors[9]}
                 strokeWidth={1}
               />
-
-              {/* Net Change - Line with Glow */}
               <Line
                 type="monotone"
                 dataKey="netChange"
                 name="Net Change"
-                stroke={pastelColors[0]} // e.g., soft blue
+                stroke={pastelColors[0]}
                 strokeWidth={3}
                 dot={{
                   fill: pastelColors[0],
@@ -439,8 +421,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   strokeWidth: 2,
                 }}
               />
-
-              {/* Optional: Soft Area under Net Line */}
               <defs>
                 <linearGradient id="netGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={pastelColors[0]} stopOpacity={0.3} />
@@ -459,9 +439,8 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
         </CardContent>
       </Card>
 
-      {/* Payroll Components */}
+      {/* Payroll Components Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Gross Earnings Payable */}
         <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 hover:shadow-md hover:shadow-green-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -492,8 +471,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
-        {/* Net Payable */}
         <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border border-blue-200 hover:shadow-md hover:shadow-blue-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -524,8 +501,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
-        {/* Provident Fund */}
         <Card className="bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 hover:shadow-md hover:shadow-violet-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -556,8 +531,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
-        {/* Professional Tax */}
         <Card className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 hover:shadow-md hover:shadow-amber-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -592,7 +565,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
 
       {/* Additional Payroll Components */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* ESIC Payable */}
         <Card className="bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-200 hover:shadow-md hover:shadow-teal-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -623,8 +595,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </div>
           </CardContent>
         </Card>
-
-        {/* Income Tax Payable */}
         <Card className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 hover:shadow-md hover:shadow-rose-100 transition-all duration-300 rounded-xl overflow-hidden">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -661,7 +631,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Gross vs Net Earnings Trend */}
         <Card className="shadow-lg border border-gray-100 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-xl">
-          <CardHeader className=" rounded-t-xl border-b border-gray-100">
+          <CardHeader className="rounded-t-xl border-b border-gray-100">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="flex items-center space-x-2">
                 <div className="p-1.5 bg-blue-100 rounded-lg">
@@ -674,7 +644,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   </CardDescription>
                 </div>
               </div>
-
               <Button
                 variant="outline"
                 size="sm"
@@ -686,30 +655,22 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
               </Button>
             </div>
           </CardHeader>
-
           <CardContent className="pt-6 px-2 pb-2">
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={payrollData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
-                {/* Subtle Grid */}
                 <CartesianGrid strokeDasharray="6 6" stroke="#f3f4f6" vertical={false} />
-
-                {/* X Axis */}
                 <XAxis
                   dataKey="month"
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
-
-                {/* Y Axis */}
                 <YAxis
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(value) => `₹${value}Cr`}
                 />
-
-                {/* Tooltip */}
                 <Tooltip
                   formatter={(value, name) => [
                     `₹${Number(value).toFixed(1)}Cr`,
@@ -727,44 +688,24 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   labelStyle={{ fontWeight: '600', color: '#111827' }}
                   cursor={{ stroke: '#d1d5db', strokeDasharray: '6 4' }}
                 />
-
-                {/* Gross Earnings Area */}
                 <Area
                   type="monotone"
                   dataKey="gross"
                   stackId="1"
                   stroke={pastelColors[0]}
-                  fill={`url(#grossGradient)`}
-                  fillOpacity={1}
-                  name="Gross"
+                  fill="url(#grossGradient)"
                   strokeWidth={2}
-                  dot={{
-                    fill: pastelColors[0],
-                    stroke: '#fff',
-                    strokeWidth: 2,
-                    r: 4,
-                  }}
+                  dot={{ fill: pastelColors[0], stroke: '#fff', strokeWidth: 2, r: 4 }}
                 />
-
-                {/* Net Payable Area */}
                 <Area
                   type="monotone"
                   dataKey="net"
                   stackId="2"
                   stroke={pastelColors[1]}
-                  fill={`url(#netGradient)`}
-                  fillOpacity={1}
-                  name="Net"
+                  fill="url(#netGradient)"
                   strokeWidth={2}
-                  dot={{
-                    fill: pastelColors[1],
-                    stroke: '#fff',
-                    strokeWidth: 2,
-                    r: 4,
-                  }}
+                  dot={{ fill: pastelColors[1], stroke: '#fff', strokeWidth: 2, r: 4 }}
                 />
-
-                {/* Gradients */}
                 <defs>
                   <linearGradient id="grossGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={pastelColors[0]} stopOpacity={0.6} />
@@ -795,7 +736,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   </CardDescription>
                 </div>
               </div>
-
               <Button
                 variant="outline"
                 size="sm"
@@ -807,30 +747,22 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
               </Button>
             </div>
           </CardHeader>
-
           <CardContent className="pt-6 px-2 pb-2">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={deductionsData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
-                {/* Subtle Grid */}
                 <CartesianGrid strokeDasharray="6 6" stroke="#f3f4f6" vertical={false} />
-
-                {/* X Axis */}
                 <XAxis
                   dataKey="month"
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
-
-                {/* Y Axis */}
                 <YAxis
                   tick={{ fill: '#6b7280', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(value) => `₹${value}L`}
                 />
-
-                {/* Tooltip */}
                 <Tooltip
                   formatter={(value, name) => [
                     `₹${Number(value).toFixed(1)}L`,
@@ -853,8 +785,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   labelStyle={{ fontWeight: '600', color: '#111827' }}
                   cursor={{ fill: '#f8fafc' }}
                 />
-
-                {/* Stacked Bars */}
                 <Bar dataKey="pf" stackId="a" fill={pastelColors[0]} name="PF" radius={[8, 8, 0, 0]} />
                 <Bar dataKey="pt" stackId="a" fill={pastelColors[1]} name="PT" radius={[8, 8, 0, 0]} />
                 <Bar dataKey="esic" stackId="a" fill={pastelColors[2]} name="ESIC" radius={[8, 8, 0, 0]} />
@@ -866,8 +796,8 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
       </div>
 
       {/* Deductions Distribution */}
-      <Card className=" border border-amber-50 rounded-lg overflow-hidden transition-all duration-300 ">
-        <CardHeader className=" rounded-t-xl border-b border-gray-100">
+      <Card className="border border-amber-50 rounded-lg overflow-hidden transition-all duration-300">
+        <CardHeader className="rounded-t-xl border-b border-gray-100">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center space-x-2">
               <div className="p-1.5 bg-amber-100 rounded-lg">
@@ -882,7 +812,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 </CardDescription>
               </div>
             </div>
-
             <Button
               variant="outline"
               size="sm"
@@ -894,10 +823,8 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </Button>
           </div>
         </CardHeader>
-
         <CardContent className="pt-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            {/* Pie Chart */}
             <ResponsiveContainer width="100%" height={320}>
               <PieChart>
                 <Pie
@@ -923,7 +850,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                     />
                   ))}
                 </Pie>
-
                 <Tooltip
                   formatter={(value) => [formatCurrency(value), 'Amount']}
                   contentStyle={{
@@ -939,13 +865,10 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 />
               </PieChart>
             </ResponsiveContainer>
-
-            {/* Legend & Values Panel */}
             <div className="space-y-3">
               <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-2">
                 Deduction Categories
               </h4>
-
               {deductionsPieData.map((category, index) => (
                 <div
                   key={category.name}
@@ -963,8 +886,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                   </span>
                 </div>
               ))}
-
-              {/* Total */}
               <div className="mt-6 pt-4 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-transparent rounded-lg p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-gray-800">Total Deductions</span>
@@ -981,7 +902,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
       </Card>
 
       {/* Payroll Summary Table */}
-      <Card className=" border border-slate-50 rounded-lg overflow-hidden transition-all duration-300 ">
+      <Card className="border border-slate-50 rounded-lg overflow-hidden transition-all duration-300">
         <CardHeader className="rounded-t-xl border-b border-gray-100">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center space-x-2">
@@ -995,7 +916,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 </CardDescription>
               </div>
             </div>
-
             <Button
               variant="outline"
               size="sm"
@@ -1014,7 +934,6 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
             </Button>
           </div>
         </CardHeader>
-
         <CardContent className="pt-4 pb-2">
           <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
             <table className="w-full border-collapse bg-white">
@@ -1045,26 +964,18 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                 ].map((row, index) => {
                   const change = calculateMoMChange(row.current, row.previous);
                   const isPositive = parseFloat(change) >= 0;
-
                   return (
                     <tr
                       key={index}
                       className="border-b border-gray-100 hover:bg-blue-50 transition-colors duration-150 last:border-b-0"
                     >
-                      {/* Component */}
                       <td className="px-5 py-4 text-sm font-medium text-gray-800">{row.name}</td>
-
-                      {/* Current Month */}
                       <td className="px-5 py-4 text-right text-sm font-mono text-gray-900 tabular-nums">
                         {formatCurrency(row.current)}
                       </td>
-
-                      {/* Previous Month */}
                       <td className="px-5 py-4 text-right text-sm font-mono text-gray-600 tabular-nums">
                         {formatCurrency(row.previous)}
                       </td>
-
-                      {/* Change */}
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end space-x-1">
                           {isPositive ? (
@@ -1073,8 +984,7 @@ const OperationsMetrics = ({ data, currentMonth, previousMonth }) => {
                             <ArrowDown className="h-3.5 w-3.5 text-red-600 flex-shrink-0" />
                           )}
                           <span
-                            className={`text-xs font-semibold whitespace-nowrap ${isPositive ? 'text-green-600' : 'text-red-600'
-                              }`}
+                            className={`text-xs font-semibold whitespace-nowrap ${isPositive ? 'text-green-600' : 'text-red-600'}`}
                           >
                             {isPositive ? '+' : ''}{change}%
                           </span>

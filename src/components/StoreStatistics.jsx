@@ -428,7 +428,7 @@ const StoreStatistics = ({ data, stateWiseData, topStores }) => {
             </TabsList>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
+                <div className="bg-white   rounded-xl p-4  transition-shadow duration-300">
                   <IndiaHeatMap
                     data={stateWiseData}
                     metric={selectedMetric}
@@ -447,25 +447,24 @@ const StoreStatistics = ({ data, stateWiseData, topStores }) => {
 
                 {/* State Details Card */}
                 {selectedState || hoveredState ? (
-                  <Card className="transition-all duration-300 transform hover:scale-[1.01]">
+                  <Card>
                     <div className="p-5">
                       <h4 className="font-semibold text-gray-800 flex items-center mb-4">
                         <MapPin className="h-5 w-5 mr-2 text-blue-600" />
-                        <span className="text-base">{(selectedState || hoveredState).state}</span>
+                        <span className="text-base">{(selectedState || hoveredState).name}</span>
                       </h4>
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                      <div className="">
+                        <div className="flex justify-between items-center p-2 bg-white rounded-lg ">
                           <span className="text-sm text-gray-600">Stores</span>
                           <div className="text-right">
                             <p className="font-semibold text-gray-900">
                               {formatNumber((selectedState || hoveredState).storeCount)}
                             </p>
                             <div
-                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                (selectedState || hoveredState).storeCountChange >= 0
-                                  ? 'bg-green-100 text-green-700'
-                                  : 'bg-red-100 text-red-700'
-                              }`}
+                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${(selectedState || hoveredState).storeCountChange >= 0
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-red-100 text-red-700'
+                                }`}
                             >
                               {(selectedState || hoveredState).storeCountChange >= 0 ? (
                                 <TrendingUp className="h-3 w-3 mr-1" />
@@ -477,18 +476,17 @@ const StoreStatistics = ({ data, stateWiseData, topStores }) => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                        <div className="flex justify-between items-center p-2 bg-white rounded-lg ">
                           <span className="text-sm text-gray-600">Employees</span>
                           <div className="text-right">
                             <p className="font-semibold text-gray-900">
                               {formatNumber((selectedState || hoveredState).headcount)}
                             </p>
                             <div
-                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                (selectedState || hoveredState).headcountChange >= 0
-                                  ? 'bg-green-100 text-green-700'
-                                  : 'bg-red-100 text-red-700'
-                              }`}
+                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${(selectedState || hoveredState).headcountChange >= 0
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-red-100 text-red-700'
+                                }`}
                             >
                               {(selectedState || hoveredState).headcountChange >= 0 ? (
                                 <TrendingUp className="h-3 w-3 mr-1" />
@@ -537,15 +535,14 @@ const StoreStatistics = ({ data, stateWiseData, topStores }) => {
                             <div className="flex items-center space-x-3">
                               <Badge
                                 variant="secondary"
-                                className={`w-7 h-7 text-xs font-bold flex items-center justify-center shadow-sm ${
-                                  index === 0
-                                    ? 'bg-amber-100 text-amber-800 ring-2 ring-amber-200'
-                                    : index === 1
+                                className={`w-7 h-7 text-xs font-bold flex items-center justify-center shadow-sm ${index === 0
+                                  ? 'bg-amber-100 text-amber-800 ring-2 ring-amber-200'
+                                  : index === 1
                                     ? 'bg-slate-100 text-slate-800'
                                     : index === 2
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-gray-100 text-gray-700'
-                                }`}
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-gray-100 text-gray-700'
+                                  }`}
                               >
                                 {index + 1}
                               </Badge>
