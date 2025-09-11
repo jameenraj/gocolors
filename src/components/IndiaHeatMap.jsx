@@ -3,6 +3,7 @@ import * as Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
 import Map from 'highcharts/modules/map';
 
+// Initialize map module
 if (typeof window !== 'undefined' && Highcharts && typeof Map === 'function') {
   Map(Highcharts);
 }
@@ -14,8 +15,23 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
 
   useEffect(() => {
     fetch(INDIA_MAP_URL)
-      .then((res) => res.json())
-      .then((json) => setMapData(json))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load map`);
+        return res.json();
+      })
+      .then((geojson) => {
+        // ✅ CRITICAL: Convert GeoJSON to Highcharts map format
+        const convertedMap = Highcharts.geojson(geojson);
+        
+        // Optional: Ensure each region has an id for joinBy
+        convertedMap.forEach(point => {
+          if (!point.id && point.properties) {
+            point.id = point.properties['hc-key'] || point.properties['name'];
+          }
+        });
+
+        setMapData(convertedMap); // ← Store converted data
+      })
       .catch((err) => console.error('Error loading India map:', err));
   }, []);
 
@@ -70,14 +86,12 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
         ...item,
       })).filter((item) => item.id);
     } else if (timeRange === 'quarterly') {
-      // Simulate quarterly data (average of 3 months)
       hcData = data.slice(0, 3).map((item) => ({
         id: stateToId[item.state],
         value: item[metric] * 3,
         ...item,
       })).filter((item) => item.id);
     } else if (timeRange === 'ytd') {
-      // Sum all months
       hcData = data.reduce((acc, curr) => {
         const existing = acc.find(d => d.id === stateToId[curr.state]);
         if (existing) {
@@ -104,7 +118,10 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
     };
 
     return {
-      chart: { map: mapData, height: 700 },
+      chart: { 
+        map: mapData, // ✅ Now this is converted Highcharts map format
+        height: 700 
+      },
       title: { text: null },
       subtitle: {
         text: 'Click on a state to view details',
@@ -143,14 +160,14 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
       series: [
         {
           name: 'States',
-          mapData: mapData,
+          mapData: mapData, // ✅ Same here — must be converted format
           data: hcData,
-          joinBy: ['hc-key', 'id'],
+          joinBy: ['hc-key', 'id'], // ✅ Make sure your data.id matches point.properties['hc-key']
           borderColor: '#eee',
           borderWidth: 0.5,
           dataLabels: {
             enabled: true,
-            format: '{point.state}',
+            format: '{point.properties.name}', // ✅ Use properties.name if available
             style: { fontSize: '0.7rem', color: '#000', textOutline: 'none', fontWeight: 'normal' },
           },
           point: {
@@ -165,11 +182,16 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
     };
   }, [mapData, data, metric, timeRange, stateToId, onStateClick, onStateHover]);
 
-  if (!mapData) return <div>Loading map...</div>;
+  if (!mapData) return <div className="p-4">Loading India map...</div>;
 
   return (
     <div className="w-full">
-      <HighchartsReact highcharts={Highcharts} constructorType={'mapChart'} options={options} immutable={true} />
+      <HighchartsReact 
+        highcharts={Highcharts} 
+        constructorType={'mapChart'} 
+        options={options} 
+        immutable={true} 
+      />
       <div className="mt-2 text-center text-sm text-gray-500">
         {metric === 'additions' && 'Color Intensity: New Hires'}
         {metric === 'departures' && 'Color Intensity: Attrition'}
