@@ -1,12 +1,14 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import * as Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
-import Map from 'highcharts/modules/map';
+import mapModule from 'highcharts/modules/map';
 
-// Initialize map module
-if (typeof window !== 'undefined' && Highcharts && typeof Map === 'function') {
-  Map(Highcharts);
+// Initialize map module safely
+if (typeof window !== 'undefined' && !Highcharts.geojson) {
+  mapModule(Highcharts);
 }
+
+console.log('✅ Highcharts.geojson available:', !!Highcharts.geojson);
 
 const INDIA_MAP_URL = 'https://code.highcharts.com/mapdata/countries/in/in-all.geo.json';
 
@@ -16,23 +18,37 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
   useEffect(() => {
     fetch(INDIA_MAP_URL)
       .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load map`);
+        console.log('📡 Fetch Response Status:', res.status);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
       .then((geojson) => {
-        // ✅ CRITICAL: Convert GeoJSON to Highcharts map format
+        console.log('🗺️ Raw GeoJSON received. Features count:', geojson?.features?.length);
+
+        if (!Highcharts.geojson) {
+          console.error('❌ Highcharts.geojson not available. Map module failed to load.');
+          return;
+        }
+
         const convertedMap = Highcharts.geojson(geojson);
-        
-        // Optional: Ensure each region has an id for joinBy
+        console.log('✅ Converted map regions:', convertedMap.length);
+
+        // Assign IDs from hc-key
         convertedMap.forEach(point => {
-          if (!point.id && point.properties) {
-            point.id = point.properties['hc-key'] || point.properties['name'];
+          if (point.properties?.['hc-key']) {
+            point.id = point.properties['hc-key'];
           }
         });
 
-        setMapData(convertedMap); // ← Store converted data
+        // Log first region for debugging
+        if (convertedMap[0]) {
+          console.log('🔎 Sample region ID:', convertedMap[0].id);
+          console.log('🔎 Sample region props:', convertedMap[0].properties);
+        }
+
+        setMapData(convertedMap);
       })
-      .catch((err) => console.error('Error loading India map:', err));
+      .catch((err) => console.error('💥 Error loading India map:', err));
   }, []);
 
   const stateToId = useMemo(() => ({
@@ -77,51 +93,56 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
   const options = useMemo(() => {
     if (!mapData) return {};
 
-    let hcData;
+    let hcData = [];
 
-    if (timeRange === 'monthly') {
-      hcData = data.map((item) => ({
-        id: stateToId[item.state],
-        value: item[metric],
-        ...item,
-      })).filter((item) => item.id);
-    } else if (timeRange === 'quarterly') {
-      hcData = data.slice(0, 3).map((item) => ({
-        id: stateToId[item.state],
-        value: item[metric] * 3,
-        ...item,
-      })).filter((item) => item.id);
-    } else if (timeRange === 'ytd') {
-      hcData = data.reduce((acc, curr) => {
-        const existing = acc.find(d => d.id === stateToId[curr.state]);
-        if (existing) {
-          existing.value += curr[metric];
-        } else {
-          acc.push({
-            id: stateToId[curr.state],
-            value: curr[metric],
-            ...curr,
-          });
-        }
-        return acc;
-      }, []).filter((item) => item.id);
+    try {
+      if (timeRange === 'monthly') {
+        hcData = data.map((item) => {
+          const id = stateToId[item.state];
+          if (!id) {
+            console.warn(`⚠️ No map ID for state: ${item.state}`);
+            return null;
+          }
+          return { id, value: item[metric], ...item };
+        }).filter(Boolean);
+      } else if (timeRange === 'quarterly') {
+        hcData = data.slice(0, 3).map((item) => {
+          const id = stateToId[item.state];
+          if (!id) {
+            console.warn(`⚠️ No map ID for state: ${item.state}`);
+            return null;
+          }
+          return { id, value: item[metric] * 3, ...item };
+        }).filter(Boolean);
+      } else if (timeRange === 'ytd') {
+        const stateMap = {};
+        data.forEach(item => {
+          const id = stateToId[item.state];
+          if (!id) return;
+          if (!stateMap[id]) stateMap[id] = { ...item, id, value: 0 };
+          stateMap[id].value += item[metric];
+        });
+        hcData = Object.values(stateMap);
+      }
+    } catch (err) {
+      console.error('Error processing data:', err);
+      hcData = [];
     }
 
-    const values = hcData.map((d) => d.value);
+    if (hcData.length === 0) {
+      console.warn('EmptyEntries in hcData. Check state names and IDs.');
+    }
+
+    const values = hcData.map(d => d.value).filter(v => v != null);
     const minValue = Math.min(...values);
     const maxValue = Math.max(...values);
 
     const formatValue = (value) => {
-      if (metric === 'additions' || metric === 'departures') return value;
-      if (metric === 'incentives') return value;
-      return value;
+      return value ?? 0;
     };
 
     return {
-      chart: { 
-        map: mapData, // ✅ Now this is converted Highcharts map format
-        height: 700 
-      },
+      chart: { map: mapData, height: 700 },
       title: { text: null },
       subtitle: {
         text: 'Click on a state to view details',
@@ -145,7 +166,7 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
           const label = metric === 'additions' ? 'New Hires' :
                         metric === 'departures' ? 'Attrition' :
                         metric === 'incentives' ? 'Incentive Recipients' : 'Employees';
-          return `<b>${this.point.name}</b><br/>${label}: <b>${formatValue(this.point.value)}</b>`;
+          return `<b>${this.point.name || this.point.properties?.name}</b><br/>${label}: <b>${formatValue(this.point.value)}</b>`;
         },
       },
       plotOptions: {
@@ -160,14 +181,14 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
       series: [
         {
           name: 'States',
-          mapData: mapData, // ✅ Same here — must be converted format
+          mapData: mapData,
           data: hcData,
-          joinBy: ['hc-key', 'id'], // ✅ Make sure your data.id matches point.properties['hc-key']
+          joinBy: ['hc-key', 'id'], // ← Make sure point.properties['hc-key'] === data.id
           borderColor: '#eee',
           borderWidth: 0.5,
           dataLabels: {
             enabled: true,
-            format: '{point.properties.name}', // ✅ Use properties.name if available
+            format: '{point.properties.name}', // ← Critical fix
             style: { fontSize: '0.7rem', color: '#000', textOutline: 'none', fontWeight: 'normal' },
           },
           point: {
@@ -182,7 +203,9 @@ const IndiaHeatMap = ({ data, metric, timeRange, onStateClick, onStateHover }) =
     };
   }, [mapData, data, metric, timeRange, stateToId, onStateClick, onStateHover]);
 
-  if (!mapData) return <div className="p-4">Loading India map...</div>;
+  if (!mapData) {
+    return <div className="p-8 text-center">Loading India map...</div>;
+  }
 
   return (
     <div className="w-full">
